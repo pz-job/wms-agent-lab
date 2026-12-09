@@ -1,4 +1,4 @@
-"""Command line entry point."""
+"""解析终端命令，运行环境检查或模拟诊断，并输出结果。"""
 
 import argparse
 import json

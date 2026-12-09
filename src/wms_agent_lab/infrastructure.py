@@ -1,4 +1,4 @@
-"""Load the packaged synthetic snapshot into an isolated SQLite database."""
+"""读取项目自带的合成数据，装入本次运行使用的 SQLite 内存数据库。"""
 
 from collections.abc import Iterator
 from contextlib import closing, contextmanager

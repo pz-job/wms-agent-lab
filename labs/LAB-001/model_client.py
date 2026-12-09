@@ -1,4 +1,4 @@
-"""Reserved for the learner's provider-specific LAB-001 implementation."""
+"""留给 LAB-001 的真实模型调用练习。选定供应商后在这里实现。"""
 
 from wms_agent_lab.evidence import TaskEvidence
 from wms_agent_lab.model import Assessment

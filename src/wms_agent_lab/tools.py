@@ -1,4 +1,4 @@
-"""Fixed, parameterized, read-only evidence query for the demo."""
+"""查询任务、业务对象和下游响应。查询只读，任务编号等条件通过 SQL 参数传入。"""
 
 import sqlite3
 

@@ -1,4 +1,4 @@
-"""Provider-neutral LAB-001 environment configuration."""
+"""从环境变量读取模型配置，并检查配置格式。"""
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field

@@ -1,4 +1,4 @@
-# Development dependencies verified on Windows with CPython 3.12.16.
+# 以下开发依赖已在 Windows 上使用 CPython 3.12.16 验证。
 colorama==0.4.6 ; sys_platform == "win32"
 iniconfig==2.3.1
 packaging==26.4

@@ -1,4 +1,4 @@
-"""Evidence records tied to stable fixture keys."""
+"""定义证据记录。每条证据都有一个标识，可回查合成数据中的对应记录。"""
 
 from dataclasses import dataclass
 

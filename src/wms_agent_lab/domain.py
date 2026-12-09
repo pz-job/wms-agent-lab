@@ -1,4 +1,4 @@
-"""Deterministic counts and symptom grouping for a snapshot."""
+"""统计失败次数，并按异常特征归组。统计结果由代码直接计算。"""
 
 from collections import defaultdict
 from dataclasses import dataclass

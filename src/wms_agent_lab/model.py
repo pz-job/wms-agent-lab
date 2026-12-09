@@ -1,4 +1,4 @@
-"""Replaceable model boundary and deterministic demonstration implementation."""
+"""定义模型接口，并提供用固定规则模拟判断的实现。"""
 
 from dataclasses import dataclass
 from typing import Literal, Protocol

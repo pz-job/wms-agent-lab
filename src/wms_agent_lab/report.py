@@ -1,4 +1,4 @@
-"""Assemble the structured output for the single-pass mock demonstration."""
+"""把失败统计、证据和模拟判断组装成报告。"""
 
 from dataclasses import asdict
 
