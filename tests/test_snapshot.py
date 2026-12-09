@@ -18,6 +18,7 @@ def test_load_snapshot():
 def test_failure_counts_and_retry_clustering():
     with open_snapshot() as (_, db):
         failed = [attempt for attempt in list_attempts(db) if attempt.fingerprint]
+    # 类似 JUnit 的 assertEquals。这里明确验收三个不同的统计口径。
     assert count_failures(failed) == Counts(7, 5, 4)
     clusters = cluster_failures(failed)
     assert list(clusters) == ["CALL_FAILED", "CALL_TIMEOUT"]

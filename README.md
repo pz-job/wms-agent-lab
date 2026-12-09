@@ -15,6 +15,10 @@ Python 3.11+、单进程 CLI、标准库 SQLite 和 pytest。Windows 初始化�
 | `tests/` | 数据、统计、配置和 CLI 测试 |
 | `decisions/` | 架构决策记录 |
 
+## Java 8 开发者阅读入口
+
+从 [Java 8 开发者的 Python 项目导读](docs/java8-to-python.md) 开始。导读跟着任务 `T-01` 看数据、读 Python、对照 Java 8 写法，再跑一条测试。
+
 ## 环境与安装
 
 准备可运行的 Python 3.11 或以上版本。已有 uv 时，在项目根目录运行 `uv sync`，随后使用 `uv run python` 代替下面的 `python`。本次 Windows 验证使用 venv + pip。

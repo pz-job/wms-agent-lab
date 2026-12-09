@@ -12,6 +12,7 @@ from .report import build_mock_report
 
 
 def main(argv: list[str] | None = None) -> int:
+    # argparse 把终端输入拆成命令和选项，类似 Java main(String[] args) 后的参数解析。
     parser = argparse.ArgumentParser(prog="python -m wms_agent_lab")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor", help="Check Python, SQLite, fixture and configuration")
@@ -19,6 +20,7 @@ def main(argv: list[str] | None = None) -> int:
     demo.add_argument("--mode", choices=("mock",), required=True)
     args = parser.parse_args(argv)
 
+    # help 由 argparse 处理。doctor 和 demo 都会先检查环境变量格式。
     try:
         load_settings()
         if args.command == "doctor":
@@ -30,6 +32,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"OK fixture {snapshot_id} and mock configuration")
         else:
             print(json.dumps(build_mock_report(), ensure_ascii=True, indent=2))
+    # stderr 用于错误信息，stdout 可以保留给正常 JSON 输出。
     except ConfigError as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
         return 1

@@ -14,6 +14,7 @@ class Assessment:
     evidence_ids: tuple[str, ...]
 
 
+# 类似 Java 8 的 interface。Python 可按方法签名匹配，无须显式 implements。
 class ModelClient(Protocol):
     def assess(self, evidence: TaskEvidence) -> Assessment: ...
 
@@ -25,9 +26,11 @@ class MockModelClient:
         downstream = tuple(
             row for row in evidence.records if row.source == "sqlite.downstream"
         )
+        # 任一相关尝试缺少下游响应时，模拟规则保守返回 UNKNOWN。
         if evidence.missing_downstream_attempts:
             return Assessment("UNKNOWN", None, None, ())
 
+        # 只有下游观测一致且命中已知规则，才给出 SUSPECTED 并附上引用。
         results = {row.observation for row in downstream}
         evidence_ids = tuple(row.evidence_id for row in downstream)
         if results == {"RATE_LIMITED"}:

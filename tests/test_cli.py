@@ -29,6 +29,7 @@ def test_cli_startup(args, needle):
 
 
 def test_mock_pipeline():
+    # 启动真实 CLI 子进程，检查退出码并解析 stdout，覆盖从入口到报告的流程。
     result = run_cli("demo", "--mode", "mock")
     assert result.returncode == 0, result.stderr
     report = json.loads(result.stdout)

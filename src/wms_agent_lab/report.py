@@ -9,9 +9,11 @@ from .tools import read_task_evidence
 
 
 def build_mock_report() -> dict:
+    # 演示使用固定的查询顺序和规则替身，便于复现整条数据流。
     model = MockModelClient()
     with open_snapshot() as (snapshot_id, db):
         attempts = list_attempts(db)
+        # 类似 Java 8 Stream.filter。成功尝试的 fingerprint 是 None，仅计入总尝试数。
         failures = [row for row in attempts if row.fingerprint is not None]
         clusters = []
         for fingerprint, task_groups in cluster_failures(failures).items():
@@ -23,6 +25,8 @@ def build_mock_report() -> dict:
                     {"missing_source": "sqlite.downstream", "attempt_id": attempt_id}
                     for attempt_id in evidence.missing_downstream_attempts
                 ]
+                # asdict 把 dataclass 转成字典，类似把 Java DTO 映射为 JSON 字段。
+                # 观测事实、模拟判断和缺口分别放在独立字段里。
                 tasks.append({
                     "task_id": task_id,
                     "object_id": rows[0].object_id,
@@ -52,6 +56,7 @@ def build_mock_report() -> dict:
         },
         "summary": {
             "total_attempts": len(attempts),
+            # ** 将统计字典的键值展开到 summary，类似 Map.putAll。
             **asdict(count_failures(failures)),
             "anomaly_clusters": len(clusters),
         },

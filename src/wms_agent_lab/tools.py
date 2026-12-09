@@ -8,6 +8,7 @@ from .evidence import Evidence, TaskEvidence
 def read_task_evidence(
     db: sqlite3.Connection, task_id: str, fingerprint: str
 ) -> TaskEvidence:
+    # 类似 JDBC PreparedStatement，参数单独绑定。LEFT JOIN 保留下游行缺失的本地尝试。
     rows = db.execute("""
         SELECT a.id, a.occurred_at AS local_time, o.id AS object_id, o.state,
                d.occurred_at AS downstream_time, d.result
@@ -21,6 +22,7 @@ def read_task_evidence(
     if not rows:
         return TaskEvidence((), ())
 
+    # 业务对象状态来自快照，尝试和下游响应则各自带事件时间。
     object_id = rows[0]["object_id"]
     records = [Evidence(
         f"business_object:{object_id}", "sqlite.business_object",
@@ -33,6 +35,7 @@ def read_task_evidence(
             f"attempt:{attempt_id}", "sqlite.attempt",
             task_id, object_id, attempt_id, row["local_time"], fingerprint,
         ))
+        # SQLite 的 NULL 在 Python 中是 None。缺少记录只支持报告证据不足。
         if row["result"] is None:
             missing.append(attempt_id)
             continue
