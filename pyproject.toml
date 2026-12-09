@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77,<81"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wms-agent-lab"
+version = "0.1.0"
+description = "Synthetic evidence-driven WMS diagnosis lab"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.setuptools.package-data]
+wms_agent_lab = ["fixtures/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
