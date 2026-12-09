@@ -1,8 +1,18 @@
 # Java 8 开发者的 Python 项目导读
 
-沿着一次 `demo`，从命令入口追到报告。阅读时用任务 `T-01` 对照数据，每一站只看一件事。Java 代码片段用于对照 Python 写法。
+沿着一次 `demo`，看仓库发货后如何通过异步任务发送通知。示例主角是**发货通知任务 001**。Java 代码片段用于对照 Python 写法。
 
-## 1. 先运行，找到要追的任务
+## 1. 先看懂数据里三个标识
+
+| 数据字段 | 示例 | 中文含义 |
+| --- | --- | --- |
+| `object_id` | `SHIPMENT-001` | 发货单 001 |
+| `task_id` | `TASK-SHIPMENT-NOTIFY-001` | 发货通知任务 001，关联发货单 001 |
+| `attempt_id` | `TASK-SHIPMENT-NOTIFY-001/ATTEMPT-02` | 发货通知任务 001 的第 2 次执行 |
+
+任务编号和发货单编号分别计数。两个任务可以关联同一张发货单。斜杠后的 `ATTEMPT-02` 是**任务内**的第 2 次执行。
+
+## 2. 先运行，找到要追的任务
 
 在项目根目录执行以下 PowerShell 命令。如果还没有 `.venv`，先按 [README 的安装步骤](../README.md#环境与安装) 创建环境。
 
@@ -11,24 +21,24 @@ $python = '.\.venv\Scripts\python.exe'
 & $python -m wms_agent_lab doctor
 $report = & $python -m wms_agent_lab demo --mode mock | ConvertFrom-Json
 $report.summary
-$task = $report.clusters | ForEach-Object { $_.tasks } | Where-Object { $_.task_id -eq 'T-01' }
+$task = $report.clusters | ForEach-Object { $_.tasks } | Where-Object { $_.task_id -eq 'TASK-SHIPMENT-NOTIFY-001' }
 $task.failed_attempt_ids
 $task.facts | Format-Table source, attempt_id, observation
 $task.assessment
 ```
 
-在 [合成快照](../src/wms_agent_lab/fixtures/p0.json) 搜索 `T-01`。
+在 [合成快照](../src/wms_agent_lab/fixtures/p0.json) 搜索 `TASK-SHIPMENT-NOTIFY-001`。
 
 | 记录 | 读到什么 |
 | --- | --- |
-| 任务 `T-01` | 对应业务对象 `OBJ-01` |
-| 尝试 `A-01`、`A-02` | 都发生 `CALL_FAILED` |
-| 尝试 `A-03` | 异常指纹为 JSON `null`，这次成功 |
-| `A-01`、`A-02` 的下游响应 | 都是 `RATE_LIMITED` |
+| 任务 `TASK-SHIPMENT-NOTIFY-001` | 对应业务对象 `SHIPMENT-001` |
+| 尝试 `TASK-SHIPMENT-NOTIFY-001/ATTEMPT-01`、`TASK-SHIPMENT-NOTIFY-001/ATTEMPT-02` | 都发生 `CALL_FAILED` |
+| 尝试 `TASK-SHIPMENT-NOTIFY-001/ATTEMPT-03` | 异常指纹为 JSON `null`，这次成功 |
+| `TASK-SHIPMENT-NOTIFY-001/ATTEMPT-01`、`TASK-SHIPMENT-NOTIFY-001/ATTEMPT-02` 的下游响应 | 都是 `RATE_LIMITED` |
 
-所以 `T-01` 对应 **3 次总尝试、2 次失败、1 个失败任务**。后一次成功不抹掉历史失败。全快照有 9 次尝试、7 次失败、5 个唯一失败任务、4 个唯一受影响业务对象。两个失败任务可以关联同一个业务对象，比如 `T-01` 和 `T-02` 都关联 `OBJ-01`。
+所以 `TASK-SHIPMENT-NOTIFY-001` 对应 **3 次总尝试、2 次失败、1 个失败任务**。后一次成功不抹掉历史失败。全快照有 9 次尝试、7 次失败、5 个唯一失败任务、4 个唯一受影响业务对象。两个失败任务可以关联同一个业务对象，比如 `TASK-SHIPMENT-NOTIFY-001` 和 `TASK-SHIPMENT-NOTIFY-002` 都关联 `SHIPMENT-001`。
 
-## 2. 从 main 找到执行链
+## 3. 从 main 找到执行链
 
 | 阅读顺序 | Python 文件 | 对应 Java 8 的职责 |
 | --- | --- | --- |
@@ -40,7 +50,7 @@ $task.assessment
 
 实际执行时，`cli.main` 在解析 `demo` 后调用 `build_mock_report()`，由报告函数把第 2–5 步串起来。`doctor` 和 `demo` 还会调用 [`config.py`](../src/wms_agent_lab/config.py) 检查配置，Python 的 `os.environ` 可类比 Java 的 `System.getenv()`。
 
-## 3. 对照读懂几个 Python 写法
+## 4. 对照读懂几个 Python 写法
 
 ### 数据类与 None
 
@@ -85,15 +95,15 @@ Set<String> taskIds = failures.stream()
 
 JSON 的 `facts` 记录查到的事实，`assessment` 存放模拟判断及引用，`evidence_gaps` 列出缺失项。对比两个任务：
 
-- `T-01` 有两条下游限流记录，模拟判断是 `SUSPECTED`。
-- `T-04` 只有本地失败记录，缺少 `A-07` 的下游响应，所以判断是 `UNKNOWN`。
+- `TASK-SHIPMENT-NOTIFY-001` 有两条下游限流记录，模拟判断是 `SUSPECTED`。
+- `TASK-SHIPMENT-NOTIFY-004` 只有本地失败记录，缺少 `TASK-SHIPMENT-NOTIFY-004/ATTEMPT-01` 的下游响应，所以判断是 `UNKNOWN`。
 
-## 4. 跑一条测试，把统计口径讲出来
+## 5. 跑一条测试，把统计口径讲出来
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q tests/test_snapshot.py::test_failure_counts_and_retry_clustering
 ```
 
-打开 [测试源码](../tests/test_snapshot.py)，找到 `assert count_failures(failed) == Counts(7, 5, 4)`。可以把它当作 JUnit 的 `assertEquals` 来读。这个断言验收同一份快照的三个计数，后面的断言验收簇顺序，以及 `T-01` 的两次失败仍然能逐条回查。
+打开 [测试源码](../tests/test_snapshot.py)，找到 `assert count_failures(failed) == Counts(7, 5, 4)`。可以把它当作 JUnit 的 `assertEquals` 来读。这个断言验收同一份快照的三个计数，后面的断言验收簇顺序，以及 `TASK-SHIPMENT-NOTIFY-001` 的两次失败仍然能逐条回查。
 
-读完试着复述：**为什么 `T-01` 会贡献 2 次失败、1 个失败任务？为什么 `T-01` 和 `T-04` 的错误码相同，模拟判断却不同？** 用快照、统计函数和证据记录各指出一个对应位置。
+读完试着复述：**为什么发货通知任务 001 会贡献 2 次失败、1 个失败任务？为什么任务 001 和任务 004 的错误码相同，模拟判断却不同？** 用快照、统计函数和证据记录各指出一个对应位置。

@@ -17,7 +17,7 @@ Python 3.11+、单进程 CLI、标准库 SQLite 和 pytest。Windows 初始化�
 
 ## Java 8 开发者阅读入口
 
-从 [Java 8 开发者的 Python 项目导读](docs/java8-to-python.md) 开始。导读跟着任务 `T-01` 看数据、读 Python、对照 Java 8 写法，再跑一条测试。
+从 [Java 8 开发者的 Python 项目导读](docs/java8-to-python.md) 开始。导读跟着任务 `TASK-SHIPMENT-NOTIFY-001` 看数据、读 Python、对照 Java 8 写法，再跑一条测试。
 
 ## 环境与安装
 

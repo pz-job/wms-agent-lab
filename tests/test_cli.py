@@ -20,7 +20,7 @@ def run_cli(*args, **settings):
 
 @pytest.mark.parametrize(("args", "needle"), [
     (("--help",), "doctor"),
-    (("doctor",), "OK fixture synthetic-p0-v1"),
+    (("doctor",), "OK fixture synthetic-p0-v2"),
 ])
 def test_cli_startup(args, needle):
     result = run_cli(*args)
@@ -43,13 +43,13 @@ def test_mock_pipeline():
         task["task_id"]: task
         for cluster in report["clusters"] for task in cluster["tasks"]
     }
-    assert tasks["T-01"]["assessment"]["suspected_root_cause"] == "DEPENDENCY_RATE_LIMIT"
-    assert tasks["T-03"]["assessment"]["suspected_root_cause"] == "BUSINESS_PRECONDITION"
+    assert tasks["TASK-SHIPMENT-NOTIFY-001"]["assessment"]["suspected_root_cause"] == "DEPENDENCY_RATE_LIMIT"
+    assert tasks["TASK-SHIPMENT-NOTIFY-003"]["assessment"]["suspected_root_cause"] == "BUSINESS_PRECONDITION"
     for task in tasks.values():
         assert set(task["assessment"]["evidence_ids"]) <= {
             fact["evidence_id"] for fact in task["facts"]
         }
-    for task_id in ("T-04", "T-05"):
+    for task_id in ("TASK-SHIPMENT-NOTIFY-004", "TASK-SHIPMENT-NOTIFY-005"):
         assert tasks[task_id]["assessment"]["status"] == "UNKNOWN"
         assert tasks[task_id]["assessment"]["suspected_root_cause"] is None
         assert tasks[task_id]["evidence_gaps"][0]["missing_source"] == "sqlite.downstream"
