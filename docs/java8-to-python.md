@@ -2,7 +2,31 @@
 
 沿着一次 `demo`，看仓库发货后如何通过异步任务发送通知。示例主角是**发货通知任务 001**。Java 代码片段用于对照 Python 写法。
 
-## 1. 先看懂数据里三个标识
+## 1. 项目地图
+
+在 Java 8 项目里，你可能从 `src/main/java` 找应用代码、从 `src/test/java` 找测试。这个 Python 项目可以按下面的方式找。
+
+| 目录 | 放什么 | 什么时候打开 |
+| --- | --- | --- |
+| `src/` | 可安装的 Python 源码目录 | 查应用入口或业务实现时，从这里进入 |
+| `src/wms_agent_lab/` | 主应用包，有 CLI、配置、查库、聚合和报告 | 追 `python -m wms_agent_lab` 的执行路径 |
+| `src/wms_agent_lab/fixtures/` | 应用随包读取的合成数据，类似 Java 的 classpath 资源 | 想知道一张发货单、一个任务和一次执行如何关联时，打开 `p0.json` |
+| `tests/` | pytest 回归测试，类似 JUnit 测试目录 | 想用样例确认统计口径或 CLI 行为 |
+| `docs/` | 面向读代码的人写的导读 | 第一次接触项目，从本篇开始 |
+| `labs/` | 独立个人练习 | 想练习某项机制时，先读对应目录的说明 |
+| `labs/LAB-001/` | 真实模型 API 实验和适配器预留 | 选定 SDK 后，在这里亲手实现请求和解析 |
+| `eval/` | 后续独立诊断评测的规划 | 想了解如何比较不同调查策略 |
+| `decisions/` | ADR，记录选型理由和复审条件 | 想知道为什么首版选择 CLI、SQLite 和单进程 |
+
+根目录的 `README.md` 是安装和运行入口，`pyproject.toml` 管项目元数据、构建和测试配置，作用类似项目 `pom.xml` 的一部分。安装后生成的 `.venv/` 保存这个项目专用的 Python 环境和依赖，GitHub 上看到的是源码和依赖清单。
+
+**读类时先看 docstring。** 它是 `class` 定义下一段三引号字符串，作用类似类的 JavaDoc。类级说明负责讲这个对象代表什么、由哪一层使用。行内中文注释再解释某一处实现或业务口径。比如在项目根目录运行：
+
+```powershell
+.\.venv\Scripts\python.exe -c "from wms_agent_lab.domain import Attempt; print(Attempt.__doc__)"
+```
+
+## 2. 先看懂数据里三个标识
 
 | 数据字段 | 示例 | 中文含义 |
 | --- | --- | --- |
@@ -12,7 +36,7 @@
 
 任务编号和发货单编号分别计数。两个任务可以关联同一张发货单。斜杠后的 `ATTEMPT-02` 是**任务内**的第 2 次执行。
 
-## 2. 先运行，找到要追的任务
+## 3. 先运行，找到要追的任务
 
 在项目根目录执行以下 PowerShell 命令。如果还没有 `.venv`，先按 [README 的安装步骤](../README.md#环境与安装) 创建环境。
 
@@ -38,7 +62,7 @@ $task.assessment
 
 所以 `TASK-SHIPMENT-NOTIFY-001` 对应 **3 次总尝试、2 次失败、1 个失败任务**。后一次成功不抹掉历史失败。全快照有 9 次尝试、7 次失败、5 个唯一失败任务、4 个唯一受影响业务对象。两个失败任务可以关联同一个业务对象，比如 `TASK-SHIPMENT-NOTIFY-001` 和 `TASK-SHIPMENT-NOTIFY-002` 都关联 `SHIPMENT-001`。
 
-## 3. 从 main 找到执行链
+## 4. 从 main 找到执行链
 
 | 阅读顺序 | Python 文件 | 对应 Java 8 的职责 |
 | --- | --- | --- |
@@ -50,7 +74,7 @@ $task.assessment
 
 实际执行时，`cli.main` 在解析 `demo` 后调用 `build_mock_report()`，由报告函数把第 2–5 步串起来。`doctor` 和 `demo` 还会调用 [`config.py`](../src/wms_agent_lab/config.py) 检查配置，Python 的 `os.environ` 可类比 Java 的 `System.getenv()`。
 
-## 4. 对照读懂几个 Python 写法
+## 5. 对照读懂几个 Python 写法
 
 ### 数据类与 None
 
@@ -98,7 +122,7 @@ JSON 的 `facts` 记录查到的事实，`assessment` 存放模拟判断及引�
 - `TASK-SHIPMENT-NOTIFY-001` 有两条下游限流记录，模拟判断是 `SUSPECTED`。
 - `TASK-SHIPMENT-NOTIFY-004` 只有本地失败记录，缺少 `TASK-SHIPMENT-NOTIFY-004/ATTEMPT-01` 的下游响应，所以判断是 `UNKNOWN`。
 
-## 5. 跑一条测试，把统计口径讲出来
+## 6. 跑一条测试，把统计口径讲出来
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q tests/test_snapshot.py::test_failure_counts_and_retry_clustering

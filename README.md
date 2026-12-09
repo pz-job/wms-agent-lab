@@ -8,6 +8,7 @@ Python 3.11+、单进程 CLI、标准库 SQLite 和 pytest。Windows 初始化�
 
 | 路径 | 职责 |
 | --- | --- |
+| `docs/` | 项目目录导览、Java 8 对照和动手阅读步骤 |
 | `src/wms_agent_lab/` | CLI、配置、SQLite 快照、确定性领域分析、只读取证、模型接口和 JSON 报告 |
 | `src/wms_agent_lab/fixtures/` | 随包安装的版本化合成数据 |
 | `labs/LAB-001/` | 个人真实模型 API 实验与适配预留 |

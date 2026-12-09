@@ -7,11 +7,20 @@ import os
 
 
 class ConfigError(ValueError):
-    """An invalid or incomplete environment configuration."""
+    """配置校验失败时抛出的异常。
+
+    CLI 捕获它并输出可读的配置错误。可类比 Java 的 IllegalArgumentException。
+    """
 
 
 @dataclass(frozen=True)
 class Settings:
+    """保存模型供应商、模型名、密钥和超时的配置对象。
+
+    load_settings 从环境变量构建它。Mock 模式允许缺省模型凭据，
+    真实模型实验可调用 require_real_model 检查配置是否齐全。
+    """
+
     provider: str | None
     model_name: str | None
     # 类似在 Java 的 toString() 里省略敏感字段，这里禁止 repr 展示密钥值。
